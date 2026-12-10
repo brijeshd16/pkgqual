@@ -22,6 +22,8 @@ $ pkgqual -r requirements.txt --impact high -o record.html
 ! requests 2.31.0: confidence high (80), risk high
 ```
 
+**Why and how:** [How to qualify Python packages for GxP work](https://brijeshd16.com/notes/python-gxp).
+
 **See a full record:** [HTML](https://brijeshd16.github.io/pkgqual/example/record.html) · [Markdown](docs/example/record.md) · [JSON](docs/example/record.json), made from [this requirements file](docs/example/requirements.txt).
 
 ## Install
