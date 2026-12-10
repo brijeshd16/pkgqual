@@ -1,0 +1,53 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "pkgqual"
+dynamic = ["version"]
+description = "Qualify Python packages for use in regulated work: evidence, a risk level and a record QA can sign."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Brijesh Dubey" }]
+requires-python = ">=3.10"
+dependencies = []
+keywords = ["gxp", "validation", "qualification", "pharma", "risk", "supply-chain", "compliance"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Healthcare Industry",
+    "Intended Audience :: Science/Research",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Software Development :: Quality Assurance",
+]
+
+[project.urls]
+Homepage = "https://github.com/brijeshd16/pkgqual"
+Issues = "https://github.com/brijeshd16/pkgqual/issues"
+Changelog = "https://github.com/brijeshd16/pkgqual/releases"
+
+[project.scripts]
+pkgqual = "pkgqual.cli:main"
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
+
+[tool.hatch.build.targets.sdist]
+exclude = ["docs", ".github"]
+
+[tool.hatch.version]
+path = "src/pkgqual/__init__.py"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 140
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM"]
