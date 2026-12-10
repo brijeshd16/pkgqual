@@ -1,5 +1,6 @@
 # pkgqual
 
+[![PyPI](https://img.shields.io/pypi/v/pkgqual)](https://pypi.org/project/pkgqual/)
 [![test](https://github.com/brijeshd16/pkgqual/actions/workflows/test.yml/badge.svg)](https://github.com/brijeshd16/pkgqual/actions/workflows/test.yml)
 [![Python 3.10 to 3.13](https://img.shields.io/badge/python-3.10%20to%203.13-3776ab)](https://github.com/brijeshd16/pkgqual/blob/main/pyproject.toml)
 [![No dependencies](https://img.shields.io/badge/dependencies-none-2ea44f)](https://github.com/brijeshd16/pkgqual/blob/main/pyproject.toml)
