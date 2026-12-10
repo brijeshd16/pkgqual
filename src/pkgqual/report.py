@@ -73,6 +73,28 @@ def to_json(rec: dict) -> str:
     return json.dumps(rec, indent=2) + "\n"
 
 
+def to_csv(rec: dict) -> str:
+    """Render a compact CSV summary table for QA spreadsheets."""
+    import csv
+    import io
+
+    buf = io.StringIO()
+    writer = csv.writer(buf)
+    writer.writerow(["package", "version", "impact", "confidence", "confidence_score", "risk", "blockers", "error"])
+    for a in rec["assessments"]:
+        writer.writerow([
+            a["name"],
+            a["version"],
+            a["impact"],
+            a["confidence"],
+            a["confidence_score"],
+            a["risk"],
+            "; ".join(a.get("blockers") or []),
+            a.get("error") or "",
+        ])
+    return buf.getvalue()
+
+
 def to_markdown(rec: dict) -> str:
     env = rec["environment"]
     out = [
