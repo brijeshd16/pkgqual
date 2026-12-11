@@ -1,0 +1,38 @@
+name: "pkgqual GxP Package Check"
+description: "Qualify Python packages from requirements.txt or pyproject.toml for GxP / regulated use and enforce license gates."
+inputs:
+  requirements:
+    description: "Path to requirements.txt"
+    required: false
+  pyproject:
+    description: "Path to pyproject.toml"
+    required: false
+  impact:
+    description: "Intended use impact (low, medium, high)"
+    required: false
+    default: "medium"
+  deny-license:
+    description: "Optional license substring to reject (e.g. GPL)"
+    required: false
+  fail-on:
+    description: "Risk threshold to fail CI (low, medium, high, never)"
+    required: false
+    default: "high"
+  output:
+    description: "Output report path (.html, .md, .csv, or .json)"
+    required: false
+    default: "pkgqual-record.html"
+runs:
+  using: "composite"
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+    - shell: bash
+      run: |
+        pip install --no-cache-dir "${{ github.action_path }}"
+        ARGS=(--impact "${{ inputs.impact }}" --fail-on "${{ inputs.fail-on }}" -o "${{ inputs.output }}")
+        [ -n "${{ inputs.requirements }}" ] && ARGS+=(-r "${{ inputs.requirements }}")
+        [ -n "${{ inputs.pyproject }}" ] && ARGS+=(--pyproject "${{ inputs.pyproject }}")
+        [ -n "${{ inputs.deny-license }}" ] && ARGS+=(--deny-license "${{ inputs.deny-license }}")
+        pkgqual "${ARGS[@]}"
