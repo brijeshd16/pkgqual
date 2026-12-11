@@ -30,6 +30,44 @@ def parse_pyproject_deps(path: Path) -> list[tuple[str, str | None]]:
     return [w for w in parsed if w]
 
 
+def parse_lockfile_deps(path: Path) -> list[tuple[str, str | None]]:
+    """Extract pinned (name, version) pairs from poetry.lock or uv.lock."""
+    import re
+
+    text = path.read_text(encoding="utf-8")
+    blocks = re.split(r"(?m)^\[\[package\]\]\s*$", text)[1:]
+    deps: list[tuple[str, str | None]] = []
+    seen: set[tuple[str, str | None]] = set()
+    for block in blocks:
+        name_m = re.search(r'(?m)^name\s*=\s*["\']([^"\']+)["\']', block)
+        ver_m = re.search(r'(?m)^version\s*=\s*["\']([^"\']+)["\']', block)
+        if name_m:
+            item = (name_m.group(1).lower(), ver_m.group(1) if ver_m else None)
+            if item not in seen:
+                seen.add(item)
+                deps.append(item)
+    return deps
+
+
+def diff_baseline(rec: dict, baseline_path: Path) -> list[str]:
+    """Compare current assessments against a previous pkgqual JSON record."""
+    import json
+
+    old_data = json.loads(baseline_path.read_text(encoding="utf-8"))
+    old_map = {a["name"].lower(): a for a in old_data.get("assessments", [])}
+    new_map = {a["name"].lower(): a for a in rec.get("assessments", [])}
+    lines: list[str] = []
+    for name, a in new_map.items():
+        if name not in old_map:
+            lines.append(f"+ {name} {a['version']} (new, risk: {a['risk']})")
+        elif old_map[name].get("version") != a.get("version"):
+            lines.append(f"~ {name} {old_map[name].get('version')} -> {a['version']} (risk: {a['risk']})")
+    for name in old_map:
+        if name not in new_map:
+            lines.append(f"- {name} {old_map[name].get('version')} (removed)")
+    return lines
+
+
 def _license_violation(assessment, denied: list[str]) -> str | None:
     if not denied:
         return None
@@ -49,6 +87,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("packages", nargs="*", help="packages to assess, e.g. pandas==2.2.3")
     ap.add_argument("-r", "--requirements", type=Path, help="assess every package in a requirements file")
     ap.add_argument("--pyproject", type=Path, help="assess [project.dependencies] from a pyproject.toml file")
+    ap.add_argument("--lockfile", type=Path, help="assess pinned packages from poetry.lock or uv.lock")
+    ap.add_argument("--baseline", type=Path, help="compare against a previous pkgqual JSON record")
     ap.add_argument("--impact", choices=list(IMPACTS), default="medium", help="how the packages will be used (default: medium)")
     ap.add_argument(
         "--deny-license",
@@ -68,9 +108,11 @@ def main(argv: list[str] | None = None) -> int:
         wanted += [parse_requirement(line) for line in args.requirements.read_text().splitlines()]
     if args.pyproject:
         wanted += parse_pyproject_deps(args.pyproject)
+    if args.lockfile:
+        wanted += parse_lockfile_deps(args.lockfile)
     wanted = [w for w in wanted if w]
     if not wanted:
-        ap.error("give at least one package, -r requirements.txt, or --pyproject pyproject.toml")
+        ap.error("give at least one package, -r requirements.txt, --pyproject, or --lockfile")
 
     sources = Sources()
     assessments = []
@@ -78,6 +120,10 @@ def main(argv: list[str] | None = None) -> int:
         print(f"Assessing {name}{'==' + version if version else ''} ...", file=sys.stderr)
         assessments.append(assess(name, version, args.impact, sources))
     rec = record(assessments, sources)
+    if args.baseline:
+        rec["baseline_diff"] = diff_baseline(rec, args.baseline)
+        for line in rec["baseline_diff"]:
+            print(f"diff: {line}", file=sys.stderr)
 
     if args.output:
         fmt = {".html": to_html, ".json": to_json, ".csv": to_csv}.get(args.output.suffix, to_markdown)
