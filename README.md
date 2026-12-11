@@ -124,6 +124,19 @@ pytest
 
 The tests run on recorded answers and never touch the network.
 
+## GitHub Action
+
+```yaml
+- uses: brijeshd16/pkgqual@0.1.2
+  with:
+    pyproject: pyproject.toml
+    impact: high
+    deny-license: GPL
+    output: pkgqual-record.html
+```
+
+Also supports `-r requirements.txt`, `--pyproject pyproject.toml`, `--deny-license`, and `.csv` output (`-o report.csv`).
+
 ## Regulated AI toolkit
 
 - [pkgqual](https://brijeshd16.com/pkgqual): qualify Python packages for GxP / regulated use
