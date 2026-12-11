@@ -82,16 +82,18 @@ def to_csv(rec: dict) -> str:
     writer = csv.writer(buf)
     writer.writerow(["package", "version", "impact", "confidence", "confidence_score", "risk", "blockers", "error"])
     for a in rec["assessments"]:
-        writer.writerow([
-            a["name"],
-            a["version"],
-            a["impact"],
-            a["confidence"],
-            a["confidence_score"],
-            a["risk"],
-            "; ".join(a.get("blockers") or []),
-            a.get("error") or "",
-        ])
+        writer.writerow(
+            [
+                a["name"],
+                a["version"],
+                a["impact"],
+                a["confidence"],
+                a["confidence_score"],
+                a["risk"],
+                "; ".join(a.get("blockers") or []),
+                a.get("error") or "",
+            ]
+        )
     return buf.getvalue()
 
 
