@@ -16,10 +16,16 @@ RANK = {"low": 0, "medium": 1, "high": 2}
 
 def parse_pyproject_deps(path: Path) -> list[tuple[str, str | None]]:
     """Extract [project.dependencies] from a pyproject.toml file."""
-    import tomllib
+    text = path.read_text(encoding="utf-8")
+    try:
+        import tomllib
 
-    data = tomllib.loads(path.read_text(encoding="utf-8"))
-    deps = data.get("project", {}).get("dependencies", [])
+        deps = tomllib.loads(text).get("project", {}).get("dependencies", [])
+    except ModuleNotFoundError:
+        import re
+
+        m = re.search(r"(?ms)^\[project\].*?^dependencies\s*=\s*\[(.*?)\]", text)
+        deps = re.findall(r'["\']([^"\']+)["\']', m.group(1)) if m else []
     parsed = [parse_requirement(dep) for dep in deps if isinstance(dep, str)]
     return [w for w in parsed if w]
 
