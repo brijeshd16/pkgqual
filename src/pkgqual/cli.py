@@ -44,7 +44,12 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("-r", "--requirements", type=Path, help="assess every package in a requirements file")
     ap.add_argument("--pyproject", type=Path, help="assess [project.dependencies] from a pyproject.toml file")
     ap.add_argument("--impact", choices=list(IMPACTS), default="medium", help="how the packages will be used (default: medium)")
-    ap.add_argument("--deny-license", action="append", default=[], help="fail if package license contains this string (repeatable, e.g. GPL)")
+    ap.add_argument(
+        "--deny-license",
+        action="append",
+        default=[],
+        help="fail if package license contains this string (e.g. GPL)",
+    )
     ap.add_argument("-o", "--output", type=Path, help="write the record here; .html, .md, .csv or .json picks the format")
     ap.add_argument(
         "--fail-on", choices=["low", "medium", "high", "never"], default="high", help="exit 1 at this risk or above (default: high)"
